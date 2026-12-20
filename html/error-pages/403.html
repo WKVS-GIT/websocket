@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>403 - Forbidden</title>
+    <link rel="icon" type="image/png" href="/intern/img/icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/error-pages/style.css">
+    <script>
+        window.ERROR_CODE = 403;
+    </script>
+    <script src="/error-pages/translations.js"></script>
+</head>
+<body>
+    <section>
+        <div class="header">
+            <h1 id="title">Anfrage verboten</h1>
+            <p id="subtitle">HTTP Fehlercode 403</p>
+        </div>
+        
+        <div class="lang-switcher">
+            <select class="lang-select" id="langSelect" onchange="translatePage(this.value)">
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="it">Italiano</option>
+            </select>
+        </div>
+
+        <div class="content" id="message">
+            Sie haben keine Berechtigung diesen Inhalt anzuzeigen.
+        </div>
+    </section>
+</body>
+</html>

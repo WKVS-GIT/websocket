@@ -1,0 +1,1585 @@
+/* ============================================================================
+   Einstellungen – Modern Minimal Theme (einstellungen-neu.css)
+   ---------------------------------------------------------------------------
+   Page:  html/intern/wk-leitung/einstellungen.php
+   Link:  <link rel="stylesheet" href="/intern/css/einstellungen-neu.css">
+          (load it after sidebar.css / user.css / custom-select.css so the
+          rules here take precedence in the cascade)
+
+   Design language
+   - Clean, airy, card-based dashboard on a warm off-white canvas
+   - Brand palette via CSS custom properties (easy theming):
+       --main:   coral accent  →  primary actions, focus rings, highlights
+       --sec:    deep navy     →  headings, secondary actions
+       --bg:     warm canvas   →  page background
+       --white:  cool white    →  card surfaces
+       --text:   deep navy     →  primary text (same hue as --sec for cohesion)
+   - CSS Grid for the dashboard / two-column area, Flexbox everywhere else
+   - Soft borders + layered shadows + generous whitespace
+   - Distinct :focus-visible states and smooth hover/active transitions
+   - Fully responsive (desktop → tablet → phone)
+   ========================================================================== */
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   1. Design tokens
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+    /* Brand palette (as requested) */
+    --main: #FF6B6B;
+    --sec: #273469;
+    --bg: #FFF7F7;
+    --white: #F9FAFB;
+    --text: #273469;
+
+    /* Derived neutrals – tweak here to re-theme the whole page */
+    --muted: #5B638C;                  /* secondary text (navy tint) */
+    --faint: #8A90AC;                  /* placeholders, hints */
+    --border: rgba(39, 52, 105, 0.12);
+    --border-strong: rgba(39, 52, 105, 0.24);
+    --surface: #FFFFFF;                /* pure white for inputs inside cards */
+    --surface-tint: rgba(39, 52, 105, 0.04);
+
+    /* Accent tints */
+    --main-dark: #E85555;              /* primary hover */
+    --main-soft: rgba(255, 107, 107, 0.12);
+    --sec-dark: #1C2752;
+    --sec-soft: rgba(39, 52, 105, 0.08);
+    --danger: #D64545;
+    --success: #22B573;
+
+    /* Focus */
+    --ring: 0 0 0 3px rgba(255, 107, 107, 0.28);
+
+    /* Elevation */
+    --shadow-card: 0 1px 2px rgba(39, 52, 105, 0.05), 0 14px 34px -14px rgba(39, 52, 105, 0.14);
+    --shadow-pop: 0 4px 10px rgba(39, 52, 105, 0.08), 0 20px 44px -14px rgba(39, 52, 105, 0.28);
+
+    /* Rhythm */
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --pad: clamp(20px, 4vw, 40px);
+
+    /* Motion */
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur: 0.2s;
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   2. Base
+   ──────────────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+}
+
+/* The settings page (body) */
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Google Sans Flex", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible text selection */
+body ::selection {
+    background: var(--main-soft);
+    color: var(--text);
+}
+
+/* Readable monospace for code-ish values */
+code,
+pre {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    body *,
+    body *::before,
+    body *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   3. Page layout  (header + dashboard grid)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .bgSection {
+    position: relative;
+    width: 100vw;
+    background: none;
+}
+
+/* Fixed-width chrome for the header bar */
+body .headerDiv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding: 18px var(--pad);
+}
+
+/* Page title */
+body .headingPanelDiv {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body .headingPanel {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sec);
+}
+
+body .headingPanelUser {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Main content area – single column, cards stack */
+body .dashboardGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding: 0 var(--pad) var(--pad);
+}
+
+/* Two-column zone (Wettkampf + Rechnung cards side by side on desktop) */
+body .twoColumDiv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* The fixed menu pill (from sidebar.css) – re-themed to match */
+body .menuWrapper {
+    background: var(--white);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+}
+
+body .sidebar-toggle {
+    background: var(--white);
+}
+
+body .sidebar-toggle span {
+    background: var(--main);
+}
+
+body .sidebar-toggle:hover {
+    background: var(--main-soft);
+}
+
+body .sidebar-toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+body .sidebar-close-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* ── Responsive layout ── */
+@media (max-width: 1080px) {
+    body .twoColumDiv {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    body .dashboardGrid {
+        gap: 16px;
+    }
+
+    body .twoColumDiv {
+        gap: 16px;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   4. Cards
+   ──────────────────────────────────────────────────────────────────────────── */
+body .containerDiv {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 32px);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+/* Gentle lift on hover for a tactile feel */
+@media (hover: hover) {
+    body .containerDiv:hover {
+        box-shadow: var(--shadow-pop);
+        transform: translateY(-2px);
+    }
+}
+
+/* Stacked cards in the two-column zone keep their vertical rhythm */
+body .twoColumDiv .containerDiv + .containerDiv {
+    margin-top: 24px;
+}
+
+/* Card titles */
+body .containerHeading {
+    margin: 0 0 22px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--sec);
+}
+
+/* "(fortgeschrittene Einstellungen)" annotations */
+body .light,
+body span.light {
+    font-size: 0.82em;
+    font-weight: 400;
+    color: var(--faint);
+}
+
+/* Utility: fully hide (JS toggles this on/off) */
+body .hidden {
+    display: none !important;
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   5. Settings rows  (label + control, the core form pattern)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .settingsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 28px;
+}
+
+/* Groups stack their rows, spaced apart */
+body .settingsRowGroup,
+body .subSettingsRowGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* One setting = one row: label left, control right */
+body .settingsRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Custom selects fill the space next to their label */
+body .settingsRow > .customSelect {
+    flex: 1 1 auto;
+}
+
+body .settingsRow > span {
+    flex: 0 1 45%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--text);
+}
+
+/* Inline hint inside a label */
+body .horizontalLabelWrapper {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* ── Responsive: stack label above control ── */
+@media (max-width: 560px) {
+    body .settingsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    body .settingsRow {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    body .settingsRow > span {
+        flex: none;
+        white-space: normal;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   6. Form controls  (inputs, selects, coloris hex fields)
+   ──────────────────────────────────────────────────────────────────────────── */
+/* All real inputs share one clean base
+   (.customSelect is a wrapper – sized by its trigger, not itself) */
+body .bgSection input:not([type="checkbox"]):not([type="file"]),
+body .bgSection select {
+    height: 40px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    max-width: 100%;
+    min-width: 0;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+        background var(--dur) var(--ease);
+}
+
+body .bgSection input:not([type="checkbox"]):not([type="file"]):hover,
+body .bgSection select:hover {
+    border-color: var(--border-strong);
+}
+
+body .bgSection input:not([type="checkbox"]):not([type="file"]):focus,
+body .bgSection select:focus {
+    outline: none;
+    border-color: var(--main);
+    box-shadow: var(--ring);
+}
+
+body .bgSection input:not([type="checkbox"]):not([type="file"]):focus-visible,
+body .bgSection select:focus-visible {
+    outline: none;
+    border-color: var(--main);
+    box-shadow: var(--ring);
+}
+
+body .bgSection input:not([type="checkbox"]):not([type="file"]):disabled,
+body .bgSection input:not([type="checkbox"]):not([type="file"])[readonly] {
+    background: var(--surface-tint);
+    color: var(--muted);
+    border-color: var(--border);
+}
+
+body .bgSection input::placeholder {
+    color: var(--faint);
+}
+
+/* Number fields: hide the webkit spinners for a cleaner look */
+body .bgSection input[type="number"]::-webkit-inner-spin-button,
+body .bgSection input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Native selects – neutral appearance + chevron */
+body .bgSection select {
+    appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B638C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+    cursor: pointer;
+}
+
+/* Hex color inputs (coloris) – short field + visible swatch */
+body .bgSection input[type="text"][data-coloris] {
+    width: 118px;
+    flex: none;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+
+body .bgSection input[type="text"][data-coloris]::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+
+body .bgSection input[type="text"][data-coloris]::-webkit-color-swatch {
+    width: 18px;
+    border: none;
+    border-radius: 5px;
+}
+
+body .bgSection input[type="text"][data-coloris]::-moz-color-swatch {
+    width: 18px;
+    border: none;
+    border-radius: 5px;
+}
+
+/* IBAN inputs – monospaced, spaced, uppercase */
+body .bgSection input.iban-format {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   7. Toggle switches  (.checkbox / .checkbox-ui, JS keeps using the same classes)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .checkbox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    cursor: pointer;
+}
+
+/* Visually hidden, still keyboard/screen-reader accessible */
+body .checkbox input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Pill track */
+body .checkbox-ui {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background: var(--border-strong);
+    border-radius: 999px;
+    transition: background var(--dur) var(--ease);
+}
+
+/* Thumb */
+body .checkbox-ui::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(39, 52, 105, 0.35);
+    transition: transform var(--dur) var(--ease);
+}
+
+body .checkbox input:checked + .checkbox-ui {
+    background: var(--main);
+}
+
+body .checkbox input:checked + .checkbox-ui::after {
+    transform: translateX(18px);
+}
+
+/* Keyboard focus lands on the pill itself */
+body .checkbox input:focus-visible + .checkbox-ui {
+    box-shadow: var(--ring);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   8. Buttons
+   ──────────────────────────────────────────────────────────────────────────── */
+/* Base for the labeled button classes on this page.
+   Deliberately NOT a bare `button` selector, so the custom-select
+   triggers (.selectTrigger from custom-select.css) keep their look. */
+body .bgSection :is(button, input[type="submit"]).btn,
+body .bgSection :is(button, input[type="submit"]).blackBtn,
+body .bgSection :is(button, input[type="submit"]).cssCodeSaveBtn,
+body .bgSection :is(button, input[type="submit"]).newBtn,
+body .bgSection :is(button, input[type="submit"]).deleteBtn,
+body .bgSection :is(button, input[type="submit"]).info-btn {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1.2;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease), transform 0.1s var(--ease);
+}
+
+body .bgSection :is(button, input[type="submit"]):is(.btn, .blackBtn, .cssCodeSaveBtn, .newBtn, .deleteBtn, .info-btn):active {
+    transform: scale(0.98);
+}
+
+/* Primary – coral accent */
+body .bgSection .btn {
+    background: var(--main);
+    color: #FFFFFF;
+}
+
+body .bgSection .btn:hover {
+    background: var(--main-dark);
+}
+
+body .bgSection .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Secondary – deep navy */
+body .bgSection .blackBtn {
+    background: var(--sec);
+    color: #FFFFFF;
+}
+
+body .bgSection .blackBtn:hover {
+    background: var(--sec-dark);
+}
+
+/* Save button (CSS editor) */
+body .bgSection .cssCodeSaveBtn {
+    background: var(--sec);
+    color: #FFFFFF;
+}
+
+body .bgSection .cssCodeSaveBtn:hover {
+    background: var(--sec-dark);
+}
+
+/* Plain action buttons (Hinzufügen etc.) */
+/* One accessible focus state for every button */
+body .bgSection :is(button, input[type="submit"]):focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+/* Preset import/export – large icon buttons */
+body .bgSection .newBtn {
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--sec);
+    color: #FFFFFF;
+    border-radius: var(--radius);
+}
+
+body .bgSection .newBtn:hover {
+    background: var(--sec-dark);
+}
+
+body .bgSection .newBtn svg {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    transition: transform var(--dur) var(--ease);
+}
+
+body .bgSection .newBtn:hover svg {
+    transform: translateY(-2px);
+}
+
+/* Icon-only delete buttons (tables + value-type cards) */
+body .bgSection .deleteBtn {
+    padding: 0;
+    flex: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--danger);
+}
+
+body .bgSection .deleteBtn svg {
+    width: 20px;
+    height: 20px;
+    /* Some inline svg stroke attributes pin a red – keep the danger tint */
+    stroke: var(--danger);
+}
+
+body .bgSection .deleteBtn:hover {
+    background: rgba(214, 69, 69, 0.1);
+    color: #B03030;
+}
+
+/* Neutral look for custom-select triggers inside tables */
+body .wkvsTabelle .selectTrigger,
+body .wkvsTabelle .selectTriggerBulk {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   9. Tables  (Altersklassen, Zeittypen, Disziplinen)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .tableWraperOverflowY {
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+
+body .tableWraperOverflowY::-webkit-scrollbar {
+    height: 8px;
+}
+
+body .tableWraperOverflowY::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body .tableWraperOverflowY::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+}
+
+body .wkvsTabelle {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+body .wkvsTabelle th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+body .wkvsTabelle td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+}
+
+body .wkvsTabelle tbody tr:last-child td {
+    border-bottom: none;
+}
+
+body .wkvsTabelle td:first-child,
+body .wkvsTabelle th:first-child {
+    padding-left: 4px;
+}
+
+body .wkvsTabelle td:last-child,
+body .wkvsTabelle th:last-child {
+    padding-right: 4px;
+    text-align: center;
+}
+
+@media (hover: hover) {
+    body .wkvsTabelle tbody tr:hover td {
+        background: var(--surface-tint);
+    }
+}
+
+/* Inputs inside table cells */
+body .wkvsTabelle input:not([type="checkbox"]) {
+    width: 100%;
+    height: 36px;
+    padding: 8px 10px;
+}
+
+/* Checkbox cells keep their native input visually hidden */
+body .wkvsTabelle .checkbox input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Compact cells for the quick-add row */
+body .wkvsTabelle tr.addRow input:not([type="checkbox"]) {
+    width: 100%;
+    min-width: 110px;
+    height: 38px;
+    padding: 8px 12px;
+    background: var(--surface);
+}
+
+body .wkvsTabelle tr.addRow button {
+    flex: none;
+    background: var(--sec);
+    color: #FFFFFF;
+}
+
+body .wkvsTabelle tr.addRow button:hover {
+    background: var(--sec-dark);
+}
+
+body .wkvsTabelle input[type="number"] {
+    width: 92px;
+    flex: none;
+}
+
+body .wkvsTabelle input[data-coloris] {
+    width: 110px;
+    flex: none;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+
+body .wkvsTabelle input:not([type="checkbox"]):focus {
+    outline: none;
+    border-color: var(--main);
+    box-shadow: var(--ring);
+}
+
+/* Checkbox cells center their switches */
+body .wkvsTabelle .checkbox {
+    justify-content: center;
+}
+
+/* CHF price field with inline prefix */
+body .labelStartgebuerenWraper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+body .labelStartgebuerenWraper input {
+    width: 88px;
+}
+
+/* Order-index cells keep a compact width */
+body .tdDiv {
+    display: flex;
+}
+
+/* "Hinzufügen" rows get a distinct, soft treatment */
+body .wkvsTabelle tr.addRow td {
+    background: var(--surface-tint);
+    border-radius: var(--radius-sm);
+}
+
+body .wkvsTabelle tr.addRow input:not([type="checkbox"]) {
+    background: var(--surface);
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   10. Value-type cards  (Konfiguration Wertungstypen)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .all-noten-div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+body .single-noten-div {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+body .single-noten-div:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card);
+}
+
+/* Clickable preview header for each value type */
+body .single-noten-preview {
+    display: flex;
+}
+
+body .toggle-deails-note {
+    width: 100%;
+    justify-content: center;
+    padding: 14px 16px;
+    background: var(--surface-tint);
+    color: var(--sec);
+    font-weight: 600;
+    border-radius: 0;
+}
+
+body .toggle-deails-note::after {
+    content: "▾";
+    font-size: 12px;
+    transition: transform var(--dur) var(--ease);
+}
+
+body .toggle-deails-note:hover {
+    background: var(--sec-soft);
+}
+
+/* Opened details → rotate the chevron */
+body .single-noten-div:has(.deails-note:not(.hidden)) .toggle-deails-note::after {
+    transform: rotate(180deg);
+}
+
+/* Collapsible details area */
+body .deails-note {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.4s var(--ease), opacity 0.25s var(--ease);
+}
+
+body .deails-note:not(.hidden) {
+    max-height: 1200px;
+    opacity: 1;
+}
+
+/* Form grid inside an opened value type */
+body .noten-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 20px;
+    padding: 18px;
+}
+
+/* Inputs inside the form (not a table – keep the standard field look) */
+body .noten-form-grid input:not([type="checkbox"]) {
+    width: 100%;
+    height: 40px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+body .noten-form-grid input:focus,
+body .noten-form-grid input:focus-visible {
+    outline: none;
+    border-color: var(--main);
+    box-shadow: var(--ring);
+}
+
+body .noten-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+body .noten-field-group.wide-field,
+body .noten-field-group.checkbox-group,
+body .noten-field-group.delete-group {
+    grid-column: 1 / -1;
+}
+
+body .label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+}
+
+/* Read-only field value (ID) */
+body .field-value {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface-tint);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+}
+
+/* "?" info buttons that open popovers */
+body .info-btn {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--faint);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+body .info-btn:hover {
+    background: var(--main);
+    color: #FFFFFF;
+}
+
+/* Delete icon at the bottom of the card */
+body .noten-field-group.delete-group .deleteBtn {
+    align-self: flex-end;
+}
+
+/* Custom multi-select (Disziplinen) inside the form */
+body .noten-form-grid .customSelect {
+    position: relative;
+    width: 100%;
+}
+
+body .noten-form-grid .selectTrigger,
+body .noten-form-grid .selectTriggerBulk {
+    width: 100%;
+    justify-content: space-between;
+}
+
+body .noten-form-grid .selectLabel {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body .noten-form-grid .selectLabel.placeholder {
+    color: var(--faint);
+}
+
+body .noten-form-grid .selectArrow {
+    flex: none;
+    color: var(--faint);
+}
+
+/* ── Responsive value-type form ── */
+@media (max-width: 620px) {
+    body .noten-form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   11. Info popovers  (native <popover> elements)
+   ──────────────────────────────────────────────────────────────────────────── */
+body [popover] {
+    width: min(300px, calc(100vw - 40px));
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-pop);
+    overflow-y: auto;
+    max-height: 60vh;
+}
+
+body [popover] p {
+    margin: 0 0 8px;
+}
+
+body [popover] p:last-child {
+    margin-bottom: 0;
+}
+
+body [popover] ul {
+    margin: 8px 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 4px;
+}
+
+body [popover] a {
+    color: var(--main-dark);
+}
+
+/* Anchor the popover next to its info button (progressive enhancement;
+   the browser falls back to the margin fallback where anchors are unsupported) */
+body .info-btn {
+    anchor-name: --info;
+}
+
+body [popover]:popover-open {
+    position-anchor: --info;
+    margin-bottom: 10px;
+    top: anchor(bottom);
+    left: anchor(left);
+}
+
+/* JSON example shown inside a popover */
+body pre.json-preview {
+    margin: 8px 0;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(39, 52, 105, 0.16);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+}
+
+body pre.json-preview code {
+    font-family: inherit;
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   12. Images  (login page artwork + icon + logo)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .containerImages {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+}
+
+body .containerImages div {
+    display: flex;
+}
+
+body .containerImages label {
+    position: relative;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+}
+
+/* The preview image is the clickable upload target */
+body .containerImages img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface-tint);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+body .containerImages label:hover img {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-card);
+}
+
+/* Caption below the preview */
+body .containerImages label span {
+    display: block;
+    margin-top: 8px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Hide the native file input but keep it reachable */
+body .containerImages input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+body .containerImages input[type="file"]:focus-visible + img {
+    box-shadow: var(--ring);
+}
+
+/* ── Responsive image tiles ── */
+@media (max-width: 1080px) {
+    body .containerImages {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    body .containerImages {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   13. Presets  (import / export)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .containerDiv > p {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 68ch;
+}
+
+body .containerDiv > ul {
+    margin: 12px 0;
+    padding-left: 22px;
+    font-size: 14px;
+    color: var(--muted);
+    display: grid;
+    gap: 4px;
+}
+
+body .containerDiv a {
+    color: var(--main-dark);
+}
+
+body .gridWKVSConfig {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+}
+
+body .gridWKVSConfig h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sec);
+}
+
+body .gridWKVSConfig .importWKVSConfigDiv {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+body .gridWKVSConfig p {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--faint);
+}
+
+/* Native file input, restyled as a button */
+body .gridWKVSConfig input[type="file"] {
+    flex: 1;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 10px;
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+body .gridWKVSConfig input[type="file"]::file-selector-button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--main);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background var(--dur) var(--ease);
+}
+
+body .gridWKVSConfig input[type="file"]::file-selector-button:hover {
+    background: var(--main-dark);
+}
+
+body .gridWKVSConfig input[type="file"]:hover {
+    border-color: var(--main);
+    background: var(--main-soft);
+}
+
+body .gridWKVSConfig input[type="file"]:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+@media (max-width: 820px) {
+    body .gridWKVSConfig {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   14. Display preview  (live preview driven by the inline --display-* tokens)
+   ──────────────────────────────────────────────────────────────────────────── */
+body .oneOneGridDisplay {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* The preview canvas – colors come from the --display-* custom properties
+   that the inline <style> block + display.css keep up to date */
+body .displayDivSettings .pagediv {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    min-height: 220px;
+    background: var(--display-bg, #1e1e28);
+    border-radius: var(--radius);
+}
+
+body .displayDivSettings .display-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 52px;
+    padding: 8px 12px;
+    background: var(--display-panel, #333);
+    border-radius: var(--radius-sm);
+}
+
+body .displayDivSettings .display-row p {
+    margin: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Logo mode preview */
+body .logobg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 220px;
+    padding: 24px;
+    text-align: center;
+    background: var(--display-panelBgLogo, var(--display-bg, #1e1e28));
+    border-radius: var(--radius);
+    color: var(--display-text-color, #FFFFFF);
+    overflow: hidden;
+}
+
+body .logobg .logoimg {
+    max-width: 100%;
+    max-height: 90px;
+}
+
+body .logobg .logotext {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+body .logobg .logoctext {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+/* START / STOP pill inside row 2 */
+body .start_div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--display-colorStartDiv, var(--display-panel-soft, #444));
+    transition: background var(--dur) var(--ease);
+}
+
+body .start_div p {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+/* Note value tiles in row 3 */
+body .row3_1text {
+    color: var(--display-color-note-l, inherit);
+}
+
+body .row3_2text {
+    color: var(--display-color-note-r, inherit);
+}
+
+/* Coloris inputs in the preview options stay compact */
+body .optionsDisplay input[type="text"][data-coloris] {
+    width: 118px;
+    flex: none;
+}
+
+@media (max-width: 900px) {
+    body .oneOneGridDisplay {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   15. CSS editor
+   ──────────────────────────────────────────────────────────────────────────── */
+body #csseditor {
+    width: 100%;
+    height: 400px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #272822;
+    /* (ace theme colors are intentionally left to ace/monokai) */
+}
+
+
+/* ────────────────────────────────────────────────────────────────────────────
+   16. Server settings card
+   ──────────────────────────────────────────────────────────────────────────── */
+body .settingsGrid > p {
+    grid-column: 1 / -1;
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--faint);
+}
+
+
+.server-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.wizard-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.wizard-backdrop.is-open {
+    display: flex;
+}
+
+.wizard-modal {
+    width: 100%;
+    max-width: 540px;
+    background: #ffffff;
+    color: #1a1a1a;
+    border-radius: 10px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.wizard-progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+}
+
+.wizard-progress-bar {
+    width: 33.33%;
+    height: 100%;
+    background: #111827;
+    transition: width 0.25s ease;
+}
+
+.wizard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px 10px;
+    border-bottom: 1px solid #ececec;
+}
+
+.wizard-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.wizard-step-label {
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.wizard-close {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    color: #444;
+}
+
+.wizard-body {
+    padding: 20px 22px;
+}
+
+.wizard-step {
+    display: none;
+}
+
+.wizard-step.is-active {
+    display: block;
+}
+
+.wizard-summary-box {
+    background: #f8f9fa;
+    border: 1px solid #e2e6ea;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+}
+
+.wizard-mode-options {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 16px;
+}
+
+.wizard-mode-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.wizard-mode-card input[type="radio"] {
+    margin-top: 3px;
+}
+
+.wizard-field {
+    margin-bottom: 14px;
+}
+
+.wizard-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+}
+
+.wizard-field input,
+.wizard-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.wizard-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    margin-top: 10px;
+    display: none;
+}
+
+.wizard-link-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.wizard-link-box input {
+    flex: 1;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8f9fa;
+}
+
+.wizard-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid #ececec;
+    background: #fafafa;
+}
+
+.wizard-btn {
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #111827;
+    cursor: pointer;
+    font-size: 0.92rem;
+}
+
+.wizard-btn-primary {
+    background: #111827;
+    color: #fff;
+    border-color: #111827;
+}
+
+.wizard-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.key-display-box {
+    background: #f8f9fa;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: monospace;
+    word-break: break-all;
+    margin: 10px 0;
+}
+
+.action-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.user-table {
+    border-collapse: collapse;
+    margin: auto;
+    padding: 10px;
+    border: 1px solid var(--main);
+    display: inline-flex;
+    border-radius: 10px;
+}
+
+.user-table th, .user-table td {
+    padding: 12px;
+}
+
+.user-table tr:not(:last-child) {
+    border-bottom: 1px solid #000;
+}
+
+.user-table th {
+    text-align: left;
+}
+
+.user-table td {
+    font-family: monospace;
+}

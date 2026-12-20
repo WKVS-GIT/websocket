@@ -1,0 +1,83 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: wkvs-websocket-nginx
+    ports:
+      - "${APP_PORT:-18102}:${APP_PORT:-18102}"
+    depends_on:
+      - apache
+      - node
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - wkvs-websocket-network
+      - web-network
+    restart: unless-stopped
+
+  apache:
+    container_name: wkvs-websocket-apache
+    build: ./docker/apache
+    volumes:
+      - .:/var/www/wkvs
+    networks:
+      - wkvs-websocket-network
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:latest
+    container_name: wkvs-websocket-mariadb
+    restart: unless-stopped
+    env_file:
+      - ./config/.env.docker.db
+    volumes:
+      - db_data_wkvs_websocket:/var/lib/mysql
+    networks:
+      - wkvs-websocket-network
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: wkvs-websocket-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - mariadb
+    ports:
+      - "127.0.0.1:18112:80"
+    env_file:
+      - ./config/.env.docker.db
+    environment:
+      PMA_HOST: mariadb
+    networks:
+      - wkvs-websocket-network
+
+  node:
+    build:
+      context: .
+      dockerfile: docker/node/Dockerfile
+    container_name: wkvs-websocket-node
+    expose:
+      - "8082"
+    volumes:
+      - .:/var/www/wkvs
+      - /var/www/wkvs/websocket/node_modules
+    networks:
+      - wkvs-websocket-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:latest
+    container_name: wkvs-websocket-redis
+    env_file:
+      - ./config/.env.redis
+    command: sh -c 'redis-server --requirepass "$$REDIS_PASSWORD"'
+    networks:
+      - wkvs-websocket-network
+    restart: unless-stopped
+
+volumes:
+  db_data_wkvs_websocket:
+
+networks:
+  wkvs-websocket-network:
+    driver: bridge
+  web-network:
+    external: true
