@@ -233,7 +233,7 @@ final class WsTokenVerifierV1
             return [
                 'type' => 'kampfrichter',
                 'access' => $access,
-                'wk_id' => $serverId,
+                'server_id' => $serverId,
                 'authenticated' => true,
             ];
         }
@@ -245,7 +245,7 @@ final class WsTokenVerifierV1
             return [
                 'type' => 'wk_leitung',
                 'access' => $access,
-                'wk_id' => $serverId,
+                'server_id' => $serverId,
                 'authenticated' => true,
             ];
         }
@@ -257,7 +257,7 @@ final class WsTokenVerifierV1
         return [
             'type' => $accesstype,
             'access' => $access,
-            'wk_id' => $serverId,
+            'server_id' => $serverId,
             'authenticated' => false,
         ];
     }
